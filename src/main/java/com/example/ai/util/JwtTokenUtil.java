@@ -65,9 +65,26 @@ public class JwtTokenUtil implements ApplicationContextAware {
             return null;
         }
 
-        String tokenHeader = request.getHeader("token");
+        // 优先使用配置的 header 名称（默认 Authorization）
+        JwtConfig jwtConfig = getJwtConfig();
+        String headerName = jwtConfig.getHeader();
+        if(!StringUtils.hasText(headerName)){
+            headerName = "Authorization";
+        }
+
+        String tokenHeader = request.getHeader(headerName);
+        // 兼容旧的 "token" 头
+        if(!StringUtils.hasText(tokenHeader)){
+            tokenHeader = request.getHeader("token");
+        }
         if(StringUtils.hasText(tokenHeader)) {
-            return tokenHeader;
+            String token = tokenHeader.trim();
+            // 去掉配置的 token 前缀（如 "Bearer "）
+            String prefix = jwtConfig.getTokenPrefix();
+            if(StringUtils.hasText(prefix) && token.startsWith(prefix)){
+                token = token.substring(prefix.length()).trim();
+            }
+            return token;
         }
         return null;
     }

@@ -39,8 +39,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         // 1.提取JWT token
         String token = JwtTokenUtil.extractTokenFromRequest(request);
         if(StringUtils.hasText(token)){
-            // 2.验证token
-            JwtTokenUtil.TokenVerificationResult tokenVerificationResult = JwtTokenUtil.validateToken(token);
+            // 2.验证token（捕获解析/校验异常，统一按无效 token 处理）
+            JwtTokenUtil.TokenVerificationResult tokenVerificationResult;
+            try {
+                tokenVerificationResult = JwtTokenUtil.validateToken(token);
+            } catch (Exception e) {
+                // token 非法（格式错误、被篡改、签名不匹配等）
+                clearSecurityContext();
+                ResponseUtil.writeError(response, ResultCode.TOKEN_INVALID);
+                return;
+            }
             if(tokenVerificationResult !=null && tokenVerificationResult.isValid()){
                 // 3.查询用户信息验证用户的状态
                 UserLoginResponseDTO.UserDetailDTO userDetailDTO = userService.getUserById(tokenVerificationResult.getUserId());
