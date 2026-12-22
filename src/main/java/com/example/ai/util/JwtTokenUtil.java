@@ -98,9 +98,14 @@ public class JwtTokenUtil implements ApplicationContextAware {
         try {
             roleType = jwt.getClaim("roleType").asInt();
         } catch (Exception e) {
+            // asInt 失败时（claim 可能是字符串或 null），尝试按字符串解析
             String roleTypeStr = jwt.getClaim("roleType").asString();
-            if(!StringUtils.hasText(roleTypeStr)){
-                roleType = Integer.valueOf(roleTypeStr);
+            if (StringUtils.hasText(roleTypeStr)) {
+                try {
+                    roleType = Integer.valueOf(roleTypeStr);
+                } catch (NumberFormatException ignored) {
+                    roleType = null;
+                }
             }
         }
         if(userId !=null && StringUtils.hasText(username) && roleType !=null){

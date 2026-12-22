@@ -1,14 +1,20 @@
 package com.example.ai.controller;
 
+import com.auth0.jwt.interfaces.DecodedJWT;
 import com.example.ai.DTO.command.KnowledgeArticlePageQueryDTO;
+import com.example.ai.DTO.command.KnowledgeArticleSaveDTO;
 import com.example.ai.DTO.response.KnowledgeArticlePageDTO;
 import com.example.ai.DTO.response.KnowledgeCategoryTreeDTO;
 import com.example.ai.DTO.response.PageResultDTO;
 import com.example.ai.common.Result;
 import com.example.ai.service.KnowledgeArticleService;
 import com.example.ai.service.KnowledgeCategoryService;
+import com.example.ai.util.JwtTokenUtil;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,5 +42,17 @@ public class KnowledgeCategory {
     public Result<PageResultDTO<KnowledgeArticlePageDTO>> getArticlePage(KnowledgeArticlePageQueryDTO query) {
         PageResultDTO<KnowledgeArticlePageDTO> result = knowledgeArticleService.page(query);
         return Result.ok(result);
+    }
+
+    // 文章新增/编辑（id 为空新增，非空编辑）
+    @PostMapping("/article")
+    public Result<String> saveArticle(@Valid @RequestBody KnowledgeArticleSaveDTO saveDTO) {
+        // 从 token 中解析出当前用户 id，作为文章作者
+        String token = JwtTokenUtil.getCurrentToken();
+        DecodedJWT jwt = JwtTokenUtil.verifyToken(token);
+        Long authorId = jwt.getClaim("userId").asLong();
+
+        String id = knowledgeArticleService.save(saveDTO, authorId);
+        return Result.ok(id);
     }
 }

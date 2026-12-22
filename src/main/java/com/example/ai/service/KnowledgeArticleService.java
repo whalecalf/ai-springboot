@@ -3,19 +3,23 @@ package com.example.ai.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.ai.DTO.command.KnowledgeArticlePageQueryDTO;
+import com.example.ai.DTO.command.KnowledgeArticleSaveDTO;
 import com.example.ai.DTO.response.KnowledgeArticlePageDTO;
 import com.example.ai.DTO.response.PageResultDTO;
 import com.example.ai.entity.KnowledgeArticle;
 import com.example.ai.entity.User;
+import com.example.ai.exception.BusinessException;
 import com.example.ai.mapper.KnowledgeArticleMapper;
 import com.example.ai.mapper.UserMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -98,6 +102,45 @@ public class KnowledgeArticleService {
                 .size(page.getSize())
                 .records(records)
                 .build();
+    }
+
+    /**
+     * 新增或编辑文章
+     * id 为空走新增逻辑，非空走编辑逻辑
+     */
+    public String save(KnowledgeArticleSaveDTO dto, Long authorId) {
+        if (StringUtils.hasText(dto.getId())) {
+            // 编辑：校验文章是否存在
+            KnowledgeArticle existing = knowledgeArticleMapper.selectById(dto.getId());
+            if (existing == null) {
+                throw new BusinessException("文章不存在");
+            }
+            existing.setTitle(dto.getTitle());
+            existing.setContent(dto.getContent());
+            existing.setCoverImage(dto.getCoverImage());
+            existing.setCategoryId(dto.getCategoryId());
+            existing.setSummary(dto.getSummary());
+            existing.setTags(dto.getTags());
+            knowledgeArticleMapper.updateById(existing);
+            return existing.getId();
+        }
+
+        // 新增
+        KnowledgeArticle article = KnowledgeArticle.builder()
+                .id(UUID.randomUUID().toString().replace("-", ""))
+                .title(dto.getTitle())
+                .content(dto.getContent())
+                .coverImage(dto.getCoverImage())
+                .categoryId(dto.getCategoryId())
+                .summary(dto.getSummary())
+                .tags(dto.getTags())
+                .authorId(authorId)
+                .readCount(0)
+                .status(1)
+                .publishedAt(LocalDateTime.now())
+                .build();
+        knowledgeArticleMapper.insert(article);
+        return article.getId();
     }
 
     /**
