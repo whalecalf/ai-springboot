@@ -3,6 +3,7 @@ package com.example.ai.controller;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.example.ai.DTO.command.KnowledgeArticlePageQueryDTO;
 import com.example.ai.DTO.command.KnowledgeArticleSaveDTO;
+import com.example.ai.DTO.command.KnowledgeArticleUpdateDTO;
 import com.example.ai.DTO.response.KnowledgeArticleDetailDTO;
 import com.example.ai.DTO.response.KnowledgeArticlePageDTO;
 import com.example.ai.DTO.response.KnowledgeCategoryTreeDTO;
@@ -13,9 +14,11 @@ import com.example.ai.service.KnowledgeCategoryService;
 import com.example.ai.util.JwtTokenUtil;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -51,6 +54,21 @@ public class KnowledgeCategory {
     public Result<KnowledgeArticleDetailDTO> getArticleDetail(@PathVariable("id") String id) {
         KnowledgeArticleDetailDTO detail = knowledgeArticleService.detail(id);
         return Result.ok(detail);
+    }
+
+    // 编辑文章（id 为路径参数）
+    @PutMapping("/article/{id}")
+    public Result<String> updateArticle(@PathVariable("id") String id,
+                                        @Valid @RequestBody KnowledgeArticleUpdateDTO updateDTO) {
+        String articleId = knowledgeArticleService.update(id, updateDTO);
+        return Result.ok(articleId);
+    }
+
+    // 删除文章（id 为路径参数）
+    @DeleteMapping("/article/{id}")
+    public Result<String> deleteArticle(@PathVariable("id") String id) {
+        String articleId = knowledgeArticleService.delete(id);
+        return Result.ok(articleId);
     }
 
     // 文章新增/编辑（id 为空新增，非空编辑）

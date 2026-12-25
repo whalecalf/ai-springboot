@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.ai.DTO.command.KnowledgeArticlePageQueryDTO;
 import com.example.ai.DTO.command.KnowledgeArticleSaveDTO;
+import com.example.ai.DTO.command.KnowledgeArticleUpdateDTO;
 import com.example.ai.DTO.response.KnowledgeArticleDetailDTO;
 import com.example.ai.DTO.response.KnowledgeArticlePageDTO;
 import com.example.ai.DTO.response.PageResultDTO;
@@ -164,6 +165,47 @@ public class KnowledgeArticleService {
                 .size(page.getSize())
                 .records(records)
                 .build();
+    }
+
+    /**
+     * 编辑文章（id 由路径参数传入）
+     * 标题、分类、内容必填；其余字段可选：为 null 的字段不更新，保持原值
+     */
+    public String update(String id, KnowledgeArticleUpdateDTO dto) {
+        if (!StringUtils.hasText(id)) {
+            throw new BusinessException("文章ID不能为空");
+        }
+        KnowledgeArticle existing = knowledgeArticleMapper.selectById(id);
+        if (existing == null) {
+            throw new BusinessException("文章不存在");
+        }
+        // MyBatis-Plus 默认忽略 null 字段，仅更新调用方传入的非空字段
+        KnowledgeArticle update = KnowledgeArticle.builder()
+                .id(id)
+                .title(dto.getTitle())
+                .content(dto.getContent())
+                .coverImage(dto.getCoverImage())
+                .categoryId(dto.getCategoryId())
+                .summary(dto.getSummary())
+                .tags(dto.getTags())
+                .build();
+        knowledgeArticleMapper.updateById(update);
+        return id;
+    }
+
+    /**
+     * 删除文章（id 由路径参数传入）
+     */
+    public String delete(String id) {
+        if (!StringUtils.hasText(id)) {
+            throw new BusinessException("文章ID不能为空");
+        }
+        KnowledgeArticle existing = knowledgeArticleMapper.selectById(id);
+        if (existing == null) {
+            throw new BusinessException("文章不存在");
+        }
+        knowledgeArticleMapper.deleteById(id);
+        return id;
     }
 
     /**
