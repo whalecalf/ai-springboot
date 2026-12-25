@@ -3,6 +3,7 @@ package com.example.ai.controller;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.example.ai.DTO.command.KnowledgeArticlePageQueryDTO;
 import com.example.ai.DTO.command.KnowledgeArticleSaveDTO;
+import com.example.ai.DTO.response.KnowledgeArticleDetailDTO;
 import com.example.ai.DTO.response.KnowledgeArticlePageDTO;
 import com.example.ai.DTO.response.KnowledgeCategoryTreeDTO;
 import com.example.ai.DTO.response.PageResultDTO;
@@ -13,6 +14,7 @@ import com.example.ai.util.JwtTokenUtil;
 import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,6 +44,13 @@ public class KnowledgeCategory {
     public Result<PageResultDTO<KnowledgeArticlePageDTO>> getArticlePage(KnowledgeArticlePageQueryDTO query) {
         PageResultDTO<KnowledgeArticlePageDTO> result = knowledgeArticleService.page(query);
         return Result.ok(result);
+    }
+
+    // 查询文章详情
+    @GetMapping("/article/{id}")
+    public Result<KnowledgeArticleDetailDTO> getArticleDetail(@PathVariable("id") String id) {
+        KnowledgeArticleDetailDTO detail = knowledgeArticleService.detail(id);
+        return Result.ok(detail);
     }
 
     // 文章新增/编辑（id 为空新增，非空编辑）

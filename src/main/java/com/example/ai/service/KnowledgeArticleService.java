@@ -1,15 +1,19 @@
 package com.example.ai.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.ai.DTO.command.KnowledgeArticlePageQueryDTO;
 import com.example.ai.DTO.command.KnowledgeArticleSaveDTO;
+import com.example.ai.DTO.response.KnowledgeArticleDetailDTO;
 import com.example.ai.DTO.response.KnowledgeArticlePageDTO;
 import com.example.ai.DTO.response.PageResultDTO;
 import com.example.ai.entity.KnowledgeArticle;
+import com.example.ai.entity.KnowledgeCategory;
 import com.example.ai.entity.User;
 import com.example.ai.exception.BusinessException;
 import com.example.ai.mapper.KnowledgeArticleMapper;
+import com.example.ai.mapper.KnowledgeCategoryMapper;
 import com.example.ai.mapper.UserMapper;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
@@ -30,6 +34,64 @@ public class KnowledgeArticleService {
 
     @Resource
     private UserMapper userMapper;
+
+    @Resource
+    private KnowledgeCategoryMapper knowledgeCategoryMapper;
+
+    /**
+     * 查询文章详情（阅读次数 +1）
+     */
+    public KnowledgeArticleDetailDTO detail(String id) {
+        if (!StringUtils.hasText(id)) {
+            throw new BusinessException("文章ID不能为空");
+        }
+        KnowledgeArticle article = knowledgeArticleMapper.selectById(id);
+        if (article == null) {
+            throw new BusinessException("文章不存在");
+        }
+
+        // 阅读次数 +1（数据库原子自增，避免并发覆盖）
+        knowledgeArticleMapper.update(null, new LambdaUpdateWrapper<KnowledgeArticle>()
+                .eq(KnowledgeArticle::getId, id)
+                .setSql("read_count = IFNULL(read_count, 0) + 1"));
+        int readCount = article.getReadCount() == null ? 1 : article.getReadCount() + 1;
+
+        // 作者名称
+        String authorName = null;
+        if (article.getAuthorId() != null) {
+            User author = userMapper.selectById(article.getAuthorId());
+            if (author != null) {
+                authorName = displayName(author);
+            }
+        }
+
+        // 分类名称
+        String categoryName = null;
+        if (article.getCategoryId() != null) {
+            KnowledgeCategory category = knowledgeCategoryMapper.selectById(article.getCategoryId());
+            if (category != null) {
+                categoryName = category.getCategoryName();
+            }
+        }
+
+        return KnowledgeArticleDetailDTO.builder()
+                .id(article.getId())
+                .categoryId(article.getCategoryId())
+                .categoryName(categoryName)
+                .title(article.getTitle())
+                .summary(article.getSummary())
+                .content(article.getContent())
+                .coverImage(article.getCoverImage())
+                .tags(article.getTags())
+                .authorId(article.getAuthorId())
+                .authorName(authorName)
+                .readCount(readCount)
+                .status(article.getStatus())
+                .publishedAt(article.getPublishedAt())
+                .createdAt(article.getCreatedAt())
+                .updatedAt(article.getUpdatedAt())
+                .build();
+    }
 
     /**
      * 分页查询知识文章列表
