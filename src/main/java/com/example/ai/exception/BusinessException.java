@@ -14,4 +14,11 @@ public class BusinessException extends RuntimeException {
         this.message = message;
         this.data = null;
     }
+
+    public BusinessException(String code, String message, Object data) {
+        super(message);
+        this.code = code;
+        this.message = message;
+        this.data = data;
+    }
 }
