@@ -47,17 +47,9 @@ public class ConsultationSession implements Serializable {
     @TableField("status")
     private Integer status;
 
-    /** 会话累计消息数 */
-    @TableField("message_count")
-    private Integer messageCount;
-
     /** 开始时间 */
     @TableField("started_at")
     private LocalDateTime startedAt;
-
-    /** 最后一条消息时间 */
-    @TableField("last_message_at")
-    private LocalDateTime lastMessageAt;
 
     /** 会话结束时间 */
     @TableField("ended_at")

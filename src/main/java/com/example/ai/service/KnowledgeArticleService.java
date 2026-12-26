@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.ai.DTO.command.KnowledgeArticlePageQueryDTO;
 import com.example.ai.DTO.command.KnowledgeArticleSaveDTO;
+import com.example.ai.DTO.command.KnowledgeArticleStatusUpdateDTO;
 import com.example.ai.DTO.command.KnowledgeArticleUpdateDTO;
 import com.example.ai.DTO.response.KnowledgeArticleDetailDTO;
 import com.example.ai.DTO.response.KnowledgeArticlePageDTO;
@@ -188,6 +189,28 @@ public class KnowledgeArticleService {
                 .categoryId(dto.getCategoryId())
                 .summary(dto.getSummary())
                 .tags(dto.getTags())
+                .build();
+        knowledgeArticleMapper.updateById(update);
+        return id;
+    }
+
+    /**
+     * 修改文章状态（id 由路径参数传入）
+     */
+    public String updateStatus(String id, KnowledgeArticleStatusUpdateDTO dto) {
+        if (!StringUtils.hasText(id)) {
+            throw new BusinessException("文章ID不能为空");
+        }
+        if (dto == null || dto.getStatus() == null) {
+            throw new BusinessException("文章状态不能为空");
+        }
+        KnowledgeArticle existing = knowledgeArticleMapper.selectById(id);
+        if (existing == null) {
+            throw new BusinessException("文章不存在");
+        }
+        KnowledgeArticle update = KnowledgeArticle.builder()
+                .id(id)
+                .status(dto.getStatus())
                 .build();
         knowledgeArticleMapper.updateById(update);
         return id;

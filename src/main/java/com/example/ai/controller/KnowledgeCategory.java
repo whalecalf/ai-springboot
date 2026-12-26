@@ -3,6 +3,7 @@ package com.example.ai.controller;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.example.ai.DTO.command.KnowledgeArticlePageQueryDTO;
 import com.example.ai.DTO.command.KnowledgeArticleSaveDTO;
+import com.example.ai.DTO.command.KnowledgeArticleStatusUpdateDTO;
 import com.example.ai.DTO.command.KnowledgeArticleUpdateDTO;
 import com.example.ai.DTO.response.KnowledgeArticleDetailDTO;
 import com.example.ai.DTO.response.KnowledgeArticlePageDTO;
@@ -61,6 +62,14 @@ public class KnowledgeCategory {
     public Result<String> updateArticle(@PathVariable("id") String id,
                                         @Valid @RequestBody KnowledgeArticleUpdateDTO updateDTO) {
         String articleId = knowledgeArticleService.update(id, updateDTO);
+        return Result.ok(articleId);
+    }
+
+    // 修改文章状态（id 为路径参数）
+    @PutMapping("/article/{id}/status")
+    public Result<String> updateArticleStatus(@PathVariable("id") String id,
+                                              @Valid @RequestBody KnowledgeArticleStatusUpdateDTO statusDTO) {
+        String articleId = knowledgeArticleService.updateStatus(id, statusDTO);
         return Result.ok(articleId);
     }
 
